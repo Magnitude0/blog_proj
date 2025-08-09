@@ -16,8 +16,23 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
+from django.shortcuts import redirect
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth import get_user_model
+
+User = get_user_model()
+
+def start_redirect(request):
+    if request.user.is_authenticated:
+        if request.user.is_staff:  # logged in as admin
+            return redirect('/')  # go to homepage (or your blogs index)
+        else:
+            return redirect('/')  # or another page for regular users
+    else:
+        return redirect('/admin/login/')
 
 urlpatterns = [
+    path('', start_redirect),  # root URL now decides where to go
     path('admin/', admin.site.urls),
-    path('', include('blogs.urls')),
+    path('blogs/', include('blogs.urls')),
 ]
